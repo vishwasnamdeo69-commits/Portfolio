@@ -1,0 +1,105 @@
+﻿"use client";
+
+import Image from "next/image";
+import { useEffect, useRef } from "react";
+import Reveal from "@/components/ui/Reveal";
+
+/**
+ * Cinematic hackathon moment â€” glass frame, pixel overlay, rAF parallax (no React state).
+ */
+export default function HackathonPhoto() {
+  const frameRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = frameRef.current;
+    if (!el || matchMedia("(hover: none)").matches) return;
+
+    let targetX = 0;
+    let targetY = 0;
+    let x = 0;
+    let y = 0;
+    let raf = 0;
+
+    const onMove = (e: MouseEvent) => {
+      const r = el.getBoundingClientRect();
+      targetX = ((e.clientX - r.left) / r.width - 0.5) * 2;
+      targetY = ((e.clientY - r.top) / r.height - 0.5) * 2;
+    };
+
+    const onLeave = () => {
+      targetX = 0;
+      targetY = 0;
+    };
+
+    const tick = () => {
+      x += (targetX - x) * 0.12;
+      y += (targetY - y) * 0.12;
+      el.style.setProperty("--px", `${x * 6}px`);
+      el.style.setProperty("--py", `${y * 6}px`);
+      el.style.setProperty("--img-x", `${x * -8}px`);
+      el.style.setProperty("--img-y", `${y * -8}px`);
+      raf = requestAnimationFrame(tick);
+    };
+
+    el.addEventListener("mousemove", onMove, { passive: true });
+    el.addEventListener("mouseleave", onLeave);
+    raf = requestAnimationFrame(tick);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      el.removeEventListener("mousemove", onMove);
+      el.removeEventListener("mouseleave", onLeave);
+    };
+  }, []);
+
+  return (
+    <Reveal delay={0.35} y={28} className="col-span-2 mt-2">
+      <div
+        ref={frameRef as never}
+        className="hackathon-photo group relative overflow-hidden rounded-[22px]"
+      >
+        <div className="hackathon-photo-border" aria-hidden />
+        <div className="hackathon-photo-glow" aria-hidden />
+
+        <div className="hackathon-photo-inner">
+          <div className="hackathon-photo-pixel-grid" aria-hidden />
+          <div className="hackathon-photo-image-wrap">
+            <Image
+              src="/images/hackathon-tit-shrijan.jpg"
+              alt="TIT Shrijan 2026 â€” 1st Runner-Up on stage"
+              width={800}
+              height={520}
+              className="hackathon-photo-img"
+              sizes="(max-width: 1024px) 100vw, 480px"
+              priority={false}
+            />
+          </div>
+          <div className="hackathon-photo-scanline" aria-hidden />
+        </div>
+
+        <div className="hackathon-photo-caption">
+          <span className="font-mono text-[10px] uppercase tracking-widest2 text-white/70">
+            TIT Shrijan 2026
+          </span>
+          <span className="mt-1 block font-display text-[15px] font-medium text-white">
+            1st Runner-Up Â· â‚¹10,000
+          </span>
+        </div>
+      </div>
+    </Reveal>
+  );
+}
+
+function motionless({
+  children,
+  className,
+  ref,
+  ...rest
+}: React.HTMLAttributes<HTMLDivElement> & { ref?: React.Ref<HTMLDivElement> }) {
+  return (
+    <div ref={ref} className={className} {...rest}>
+      {children}
+    </div>
+  );
+}
+

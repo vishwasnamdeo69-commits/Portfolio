@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ls \"C:/Users/ASUS/Desktop/VISHWAS/\" && echo \"---FINAL---\" && ls \"C:/Users/ASUS/Desktop/VISHWAS/final/\")",
+      "Bash(npm install *)",
+      "Bash(npx --yes tsc --noEmit)",
+      "Bash(npx tsc *)",
+      "Bash(npx next *)"
+    ]
+  }
+}
